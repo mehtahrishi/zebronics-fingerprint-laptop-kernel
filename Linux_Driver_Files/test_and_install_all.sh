@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Master Installer & Live-USB Tester for Zebronics Zeb-NBC 2S on Linux Mint 22 Cinnamon
+# Master Installer for Zebronics Zeb-NBC 2S on Linux Mint 22.x Cinnamon
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 echo "============================================================"
-echo " Step 1: Checking Hardware & Sleep Support on Linux"
+echo " Step 1: Checking Hardware & S3 Sleep Support on Linux"
 echo "============================================================"
 echo -n "Supported kernel sleep states: "
 cat /sys/power/state
@@ -27,13 +27,13 @@ echo "============================================================"
 echo " Step 2: Installing Build & Fingerprint Dependencies"
 echo "============================================================"
 sudo apt update
-sudo apt install -y dkms build-essential linux-headers-$(uname -r) fprintd libpam-fprintd
+sudo apt install -y dkms build-essential linux-headers-$(uname -r) fprintd libpam-fprintd curl
 
 echo ""
 echo "============================================================"
-echo " Step 3: Building & Loading focal_spi Kernel Module"
+echo " Step 3: Building & Loading focal_spi Kernel Module (DKMS)"
 echo "============================================================"
-chmod +x installspi.sh installlib.sh setup_mint_windows_shortcuts.sh
+chmod +x installspi.sh installlib.sh setup_mint_windows_shortcuts.sh setup_passkeys_linux_id.sh
 sudo ./installspi.sh
 
 echo ""
@@ -70,8 +70,17 @@ echo "============================================================"
 
 echo ""
 echo "============================================================"
-echo " ALL DONE! Now test your fingerprint by running:"
-echo "   fprintd-enroll"
-echo " If you get 'init sensor error!', run:"
-echo "   cp ./alt/focal_spi.c ./focal_spi.c && sudo ./installspi.sh"
+echo " ALL CORE DRIVERS & SHORTCUTS INSTALLED!"
+echo ""
+echo " NEXT STEPS:"
+echo " 1. Reboot your laptop once:  sudo reboot"
+echo " 2. Enroll your fingerprint:  fprintd-enroll"
+echo " 3. Enable login/sudo auth:   sudo pam-auth-update"
+echo "    (Ensure [*] Fingerprint authentication and [*] Unix authentication are checked;"
+echo "     also check [*] Fingwit if you want password-once-after-reboot to unlock Keyring.)"
+echo " 4. Enable Hardware TPM + Fingerprint Website Passkeys (zero cloud/apps):"
+echo "    ./setup_passkeys_linux_id.sh"
+echo ""
+echo " Troubleshooting: If fprintd-enroll ever says 'init sensor error!', run:"
+echo "    cp ./alt/focal_spi.c ./focal_spi.c && sudo ./installspi.sh"
 echo "============================================================"

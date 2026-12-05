@@ -1,33 +1,28 @@
-I am installing and testing Linux Mint 22.1 Cinnamon (Ubuntu 24.04 LTS base, Kernel 6.8+) on my Zebronics Zeb-NBC 2S laptop. Before leaving Windows, we did a full hardware, ACPI DSDT, and driver reverse-engineering audit. Use the exact hardware specs and context below to help me troubleshoot any issue I run into from my phone:
+I am running Linux Mint 22.x Cinnamon (Ubuntu 24.04 LTS base, Kernel 6.8+) on my Zebronics Zeb-NBC 2S laptop (8 GB RAM / 7.75 GB usable). We completed a full hardware, ACPI DSDT, and driver setup, and the FocalTech FTE3600 SPI fingerprint reader is 100% verified working! Use the exact hardware specs and setup context below to help me with any question:
 
 ### 1. My Exact Hardware & PCI/USB/ACPI IDs
-- **Laptop:** Zebronics Zeb-NBC 2S (Intel Tiger Lake platform, UEFI with Secure Boot disabled)
-- **CPU:** 11th Gen Intel Core i5-1155G7 (4C/8T)
-- **GPU:** Intel Iris Xe Graphics (`PCI\VEN_8086&DEV_9A49`) -> `i915`
-- **Wi-Fi:** Realtek RTL8821CE 802.11ac PCIe (`PCI\VEN_10EC&DEV_C821`) -> `rtw88_8821ce` (or `rtl8821ce-dkms`)
-- **Bluetooth:** Realtek USB Bluetooth (`USB\VID_0BDA&PID_C821`) -> `btusb` / `btrtl`
-- **Audio:** Intel Tiger Lake-LP Smart Sound (`PCI\VEN_8086&DEV_A0C8`) + Realtek ALC256 HDA Codec (`HDAUDIO\FUNC_01&VEN_10EC&DEV_0256&SUBSYS_1E8B0001`) -> `snd_hda_intel` / `sof-audio-pci-intel-tgl`
-- **Touchpad:** I2C HID Precision Touchpad (`ACPI\PNP0C50` on Intel Serial IO I2C `8086:A0C5..A0EB`) -> `i2c_hid_acpi` + `hid_multitouch`
-- **Webcam & Mic:** Alcor Micro USB 2.0 Camera + USB Audio Mic (`USB\VID_058F&PID_3863`) -> `uvcvideo` + `snd_usb_audio`
-- **Storage:** Standard SATA AHCI Controller (`PCI\VEN_8086&DEV_A0D3`)
-- **Hotkeys & EC:** Intel HID Event Filter (`ACPI\INTC1051` -> `intel_hid`) + ACPI Embedded Controller (`ACPI\PNP0C09`, DSDT device `H_EC`)
-- **Sleep State:** True Hardware ACPI S3 (`Standby (S3)` / `mem_sleep = [deep]`, NOT Modern Standby S0ix). The breathing sleep LED and charging LEDs are controlled in hardware by `H_EC` during S3 sleep (`_PTS` / `_WAK`).
+- Laptop: Zebronics Zeb-NBC 2S (AMI Aptio V BIOS `TGLNVF_V01_001E`, UEFI GPT, Secure Boot disabled)
+- CPU: 11th Gen Intel Core i5-1155G7 (4C/8T) -> `intel_pstate` + `thermald`
+- GPU: Intel Iris Xe Graphics (`PCI\VEN_8086&DEV_9A49`) -> `i915` / Mesa
+- Wi-Fi: Realtek RTL8821CE 802.11ac PCIe (`PCI\VEN_10EC&DEV_C821`) -> `rtw88_8821ce` (or `rtl8821ce-dkms`)
+- Bluetooth: Realtek USB Bluetooth (`USB\VID_0BDA&PID_C821`) -> `btusb` / `btrtl`
+- Audio: Intel Tiger Lake-LP Smart Sound (`PCI\VEN_8086&DEV_A0C8`) + Realtek ALC256 HDA (`10EC:0256`) -> `snd_hda_intel` / `sof-audio-pci-intel-tgl`
+- Touchpad: I2C HID Precision Touchpad (`ACPI\PNP0C50` on Intel I2C `8086:A0C5`) -> `i2c_hid_acpi` + `hid_multitouch`
+- Webcam & Mic: Alcor Micro USB 2.0 Camera + USB Mic (`USB\VID_058F&PID_3863`) -> `uvcvideo` + `snd_usb_audio`
+- Storage: Standard SATA AHCI Controller (`PCI\VEN_8086&DEV_A0D3`)
+- Sleep & LEDs: True Hardware ACPI S3 (`mem_sleep = [deep]`). Breathing sleep LED and charging LEDs are hardware-controlled by Embedded Controller `H_EC`.
+- TPM 2.0: Onboard Intel PTT TPM 2.0 (`_SB_TPM_PTS_` in DSDT).
 
-### 2. Fingerprint Sensor Details (FocalTech SPI)
-- **ACPI Hardware ID:** `ACPI\FTE3600` (`ACPI\VEN_FTE&DEV_3600`, Linux device `spi-FTE3600:00`)
-- **Bus Dependencies:** Connected over SPI via Intel Serial IO SPI Host Controller (`PCI\VEN_8086&DEV_A0AB` -> `intel_lpss_pci` / `pxa2xx_spi`) and Intel Tiger Lake GPIO Controller (`ACPI\INT34C5` -> `pinctrl_tigerlake`).
-- **BIOS ACPI DSDT (`FPNT`, `FPTT == 6`) Resources:**
-  - SPI Clock: `1,000,000 Hz` (1 MHz), SPI Mode 0
-  - Reset/Sleep GPIO (`BBUF` / `GFPS`): `GpioIo` Index 0 on `\_SB.GPI0`
-  - Interrupt (`IBUF` / `GBUF` / `GFPI`): `GpioInt` / `Interrupt` on `\_SB.GPI0`
-- **Underlying Chip Family (from Windows UMDF driver `ftWbioUmdfDriverV2.dll` v2.0.3.81):** FocalTech `FT9368` / `FT9369` (`fw9369` / `fw9362` in Linux SDK).
+### 2. Fingerprint Sensor & Passkey Setup (Verified Working)
+- Hardware ID: `ACPI\FTE3600` (`spi-FTE3600:00` on Intel SPI `8086:A0AB` + Tiger Lake GPIO `INT34C5`, 1 MHz SPI Mode 0, GPIO Index 0 reset).
+- Chip Family: FocalTech `FT9368` / `FW9369` (`fw9362` in Linux SDK).
+- Installed Drivers (`Linux_Driver_Files/`):
+  1. `focal_spi.ko` DKMS kernel module (`installspi.sh` from `vobademi/FTEXX00-Ubuntu`), exposing `/dev/focal_moh_spi`.
+  2. Patched `libfprint` (`libfprint-2-2_1.94.4+tod1-0ubuntu1~22.04.2_spi_20250112_amd64.deb` via `installlib.sh`).
+  3. `/lib/systemd/system-sleep/focal-fingerprint-resume` hook to reload `focal_spi` after S3 sleep.
+  4. PAM configured via `pam-auth-update` (`Unix authentication` + `Fingerprint authentication`, with optional Mint `Fingwit`).
+  5. Local Hardware Website Passkeys: `setup_passkeys_linux_id.sh` installs `matejsmycka/linux-id` (`--auth fprintd`), using `/dev/uhid` + TPM 2.0 + `fprintd` so secrets stay 100% inside the hardware TPM chip without any cloud/password manager app.
+  6. Windows 10/11 Keyboard Shortcuts configured via `setup_mint_windows_shortcuts.sh` (`Win+E`, `Win+D`, `Win+L`, `Win+I`, `Win+Shift+S`, `Ctrl+Shift+Esc`, `Win+V` via CopyQ).
 
-### 3. Files I Already Have Ready in My Backup Folder (`FTE3600_Windows_Driver_Backup/Linux_Driver_Files`)
-1. `focal_spi.c` and `alt/focal_spi.c`, `Makefile`, `installspi.sh`, `installlib.sh` (from `vobademi/FTEXX00-Ubuntu`, which builds the `focal_spi` DKMS module exposing `/dev/focal_moh_spi`).
-2. `libfprint-2-2_1.94.4+tod1-0ubuntu1~22.04.2_spi_20250112_amd64.deb` (Official FocalTech SPI `libfprint` binary supporting `FTE3600` / `FW9368` / `FW9362`).
-3. `test_and_install_all.sh` (Installs dependencies, runs `installspi.sh` and `installlib.sh`, adds `/lib/systemd/system-sleep/focal-fingerprint-resume` to reload `focal_spi` after S3 sleep, and runs `setup_mint_windows_shortcuts.sh`).
-4. `setup_mint_windows_shortcuts.sh` (Configures Cinnamon `gsettings` for exact Windows 10/11 shortcuts: `Win+E`, `Win+D`, `Win+L`, `Win+I`, `Win+Shift+S`, `Ctrl+Shift+Esc`, and `Win+V` via CopyQ).
-5. Full backup of original Windows driver (`ftWbioUmdfDriverV2.dll`, `ftWbioEngineAdapter.dll`, `ftwbioumdfdriverv2.inf`).
-
-Please keep this hardware and driver context in mind. Here is what I am currently seeing / need help with:
-[DESCRIBE YOUR QUESTION OR TERMINAL OUTPUT HERE]
+Here is what I need help with right now:
+[DESCRIBE YOUR QUESTION HERE]
