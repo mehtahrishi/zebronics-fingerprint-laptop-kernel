@@ -5,6 +5,12 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+if [ "$(id -u)" -eq 0 ]; then
+    echo "[NOTE] Please run ./test_and_install_all.sh WITHOUT sudo (it will prompt for sudo when needed"
+    echo "       so Cinnamon keyboard shortcuts apply to your desktop user account, not root)."
+    exit 1
+fi
+
 echo "============================================================"
 echo " Step 1: Checking Hardware & S3 Sleep Support on Linux"
 echo "============================================================"
@@ -33,7 +39,7 @@ echo ""
 echo "============================================================"
 echo " Step 3: Building & Loading focal_spi Kernel Module (DKMS)"
 echo "============================================================"
-chmod +x installspi.sh installlib.sh setup_mint_windows_shortcuts.sh setup_passkeys_linux_id.sh
+chmod +x installspi.sh installlib.sh setup_mint_windows_shortcuts.sh setup_passkeys_linux_id.sh enable_hibernate.sh
 sudo ./installspi.sh
 
 echo ""
@@ -80,6 +86,8 @@ echo "    (Ensure [*] Fingerprint authentication and [*] Unix authentication are
 echo "     also check [*] Fingwit if you want password-once-after-reboot to unlock Keyring.)"
 echo " 4. Enable Hardware TPM + Fingerprint Website Passkeys (zero cloud/apps):"
 echo "    ./setup_passkeys_linux_id.sh"
+echo " 5. (Optional) Enable True 0%-Battery S4 Hibernate (keeps all apps open when off):"
+echo "    ./enable_hibernate.sh"
 echo ""
 echo " Troubleshooting: If fprintd-enroll ever says 'init sensor error!', run:"
 echo "    cp ./alt/focal_spi.c ./focal_spi.c && sudo ./installspi.sh"

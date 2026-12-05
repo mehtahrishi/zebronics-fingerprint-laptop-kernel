@@ -23,6 +23,7 @@ I am running Linux Mint 22.x Cinnamon (Ubuntu 24.04 LTS base, Kernel 6.8+) on my
   4. PAM configured via `pam-auth-update` (`Unix authentication` + `Fingerprint authentication`, with optional Mint `Fingwit`).
   5. Local Hardware Website Passkeys: `setup_passkeys_linux_id.sh` installs `matejsmycka/linux-id` (`--auth fprintd`), using `/dev/uhid` + TPM 2.0 + `fprintd` so secrets stay 100% inside the hardware TPM chip without any cloud/password manager app.
   6. Windows 10/11 Keyboard Shortcuts configured via `setup_mint_windows_shortcuts.sh` (`Win+E`, `Win+D`, `Win+L`, `Win+I`, `Win+Shift+S`, `Ctrl+Shift+Esc`, `Win+V` via CopyQ).
+  7. Optional S4 Hibernate configured via `enable_hibernate.sh` (10 GB contiguous `/swapfile`, GRUB + initramfs `resume_offset`, and Polkit hibernate rule).
 
 Here is what I need help with right now:
 [DESCRIBE YOUR QUESTION HERE]

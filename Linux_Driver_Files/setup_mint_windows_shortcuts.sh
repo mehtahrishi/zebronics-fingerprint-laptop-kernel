@@ -26,7 +26,7 @@ gsettings set org.cinnamon.desktop.keybindings.media-keys area-screenshot-clip "
 # PrintScreen -> Area Screenshot UI
 gsettings set org.cinnamon.desktop.keybindings.media-keys area-screenshot "['Print']"
 
-# Custom Keybindings: Ctrl+Shift+Esc (Task Manager), Win+I (Settings), Win+V (Clipboard History), Win+R (Run)
+# Custom Keybindings: Ctrl+Shift+Esc (Task Manager), Win+I (Settings), Win+V (Clipboard History), Win+X (Quick Settings)
 gsettings set org.cinnamon.desktop.keybindings custom-list "['custom0', 'custom1', 'custom2', 'custom3']"
 
 # custom0: Ctrl+Shift+Esc -> System Monitor (Task Manager)

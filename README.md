@@ -9,11 +9,13 @@ Complete driver, shortcut, sleep-recovery, and hardware Passkey kit for running 
 - **`Linux_Driver_Files/`** — Everything needed on Linux Mint:
   - `test_and_install_all.sh` — **Master 1-click installer** (compiles the `focal_spi.ko` DKMS kernel module, installs patched `libfprint`, adds the ACPI S3 sleep/wake recovery hook, and configures Windows 10/11 keyboard shortcuts).
   - `setup_passkeys_linux_id.sh` — Sets up **100% local hardware Website Passkeys** using your motherboard's **TPM 2.0 + `fprintd` fingerprint sensor** (`linux-id` via `/dev/uhid`, zero cloud or password manager apps).
+  - `enable_hibernate.sh` — Resizes `/swapfile` to **10 GB** and configures GRUB, `initramfs`, and Polkit so **S4 Hibernate** works natively (keeps every open app frozen on SSD even with 0% battery/power off).
   - `setup_mint_windows_shortcuts.sh` — Maps Cinnamon shortcuts to match Windows (`Win+E`, `Win+D`, `Win+L`, `Win+I`, `Win+Tab`, `Win+Shift+S` snipping to clipboard, `Win+V` clipboard history via CopyQ, `Ctrl+Shift+Esc` Task Manager).
   - `focal_spi.c`, `alt/focal_spi.c`, `Makefile`, `installspi.sh`, `installlib.sh` — FocalTech SPI DKMS module source & installer scripts (`FTEXX00-Ubuntu`).
   - `libfprint-2-2_1.94.4+tod1-0ubuntu1~22.04.2_spi_20250112_amd64.deb` — FocalTech SPI `libfprint` binary (`FTE3600` / `FW9368` / `FW9369`).
 - **Root Windows Backup Files (`ftWbioUmdfDriverV2.dll`, `ftWbioEngineAdapter.dll`, `ftwbioumdfdriverv2.inf`, `ftWbioUmdfDriverV2.cat`)** — Original factory Windows 11 UMDF driver backup (`v2.0.3.81`).
 - **`GEMINI_PHONE_PROMPT.txt`** — Full hardware & ACPI DSDT technical context prompt for troubleshooting from a phone.
+- **`TODO.md`** — Checklist for keeping your Private backup repo, publishing a DMCA-safe Public open-source repo, and submitting your upstream hardware confirmation.
 
 ---
 
@@ -93,7 +95,17 @@ Test it at **[https://webauthn.io](https://webauthn.io)** — your browser will 
 
 ---
 
-### Step 7: Dual-Boot Clock Fix *(Only if Dual-Booting with Windows)*
+### Step 7: Optional — Enable True S4 Hibernate (Keep All Apps Open at 0% Power)
+If you want **Hibernate** (saves your entire 8 GB RAM state to your SSD and powers completely off with 0% battery drain, restoring every open window on next boot—requires >= 13 GB free disk space):
+```bash
+cd ~/FTE3600_Windows_Driver_Backup/Linux_Driver_Files
+./enable_hibernate.sh
+sudo reboot
+```
+
+---
+
+### Step 8: Dual-Boot Clock Fix *(Only if Dual-Booting with Windows)*
 If you keep Windows alongside Linux Mint, run this once in Linux Mint so switching OSes doesn't shift the Windows clock by 5h 30m:
 ```bash
 timedatectl set-local-rtc 1 --adjust-system-clock
