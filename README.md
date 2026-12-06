@@ -29,20 +29,18 @@ Complete driver, shortcut, sleep-recovery, and hardware Passkey kit for running 
    - **Write mode:** `ISO Image mode (Recommended)`
 
 ### Step 2: Aptio BIOS Settings (`ZEB-NBC 2S`)
-1. Enter BIOS (press `Del` / `Esc` / `F2` at power-on, or from Windows: `Shift + Restart` -> **Troubleshoot -> Advanced options -> UEFI Firmware Settings**).
-2. **`Security` tab:** Set **`Secure Boot`** to **`Disabled`** *(required so your custom `focal_spi.ko` DKMS kernel module can load)*.
+1. Enter BIOS (press `Del` / `Esc` / `F2` at power-on).
+2. **`Security` tab:** Set **`Secure Boot`** to **`Disabled`** *(required so your custom `focal_spi.ko` DKMS kernel module can load, and required if you enable S4 Hibernate)*.
 3. **`Boot` tab:**
    - Set **`Fast Boot`** to **`Disabled`**.
    - Set **`Boot Option #1`** to **`UEFI: [Your USB Drive]`**.
 4. **`Save & Exit` tab:** Select **`Save Changes and Reset`** -> **`Yes`**.
 
-### Step 3: Install Linux Mint
+### Step 3: Fresh Install Linux Mint
 1. Pick **`Start Linux Mint`** from the boot menu and connect to **Wi-Fi**.
 2. Double-click **Install Linux Mint** on the desktop.
 3. Check **Install multimedia codecs**.
-4. Choose your install mode:
-   - **Full Linux Only:** Choose *"Erase disk and install Linux Mint"*.
-   - **Dual-Boot with Windows:** Shrink `C:` in Windows Disk Management first (leave Unallocated) and choose *"Install Linux Mint alongside Windows Boot Manager"*.
+4. Choose **"Erase disk and install Linux Mint"** for a clean fresh installation.
 5. Finish installation, click **Restart Now**, and unplug the USB drive when prompted.
 
 ---
@@ -51,8 +49,8 @@ Complete driver, shortcut, sleep-recovery, and hardware Passkey kit for running 
 1. Boot into your fresh Linux Mint desktop and log in.
 2. Clone this repo (or copy this folder into your **`Home`** directory—do not run directly from a FAT32 USB stick):
    ```bash
-   git clone <YOUR_GITHUB_REPO_URL> ~/FTE3600_Windows_Driver_Backup
-   cd ~/FTE3600_Windows_Driver_Backup/Linux_Driver_Files
+   git clone <YOUR_GITHUB_REPO_URL> ~/zebronics-fingerprint-laptop-kernel
+   cd ~/zebronics-fingerprint-laptop-kernel/Linux_Driver_Files
    ```
 3. Run the master installer:
    ```bash
@@ -88,27 +86,20 @@ Complete driver, shortcut, sleep-recovery, and hardware Passkey kit for running 
 To use your fingerprint for **Website Passkeys / WebAuthn** in Chrome, Brave, and Firefox **without storing secrets in any cloud or password manager app** (keys stay locked inside your motherboard's hardware TPM 2.0 chip via `linux-id`):
 
 ```bash
-cd ~/FTE3600_Windows_Driver_Backup/Linux_Driver_Files
+cd ~/zebronics-fingerprint-laptop-kernel/Linux_Driver_Files
 ./setup_passkeys_linux_id.sh
 ```
-Test it at **[https://webauthn.io](https://webauthn.io)** — your browser will trigger `fprintd`, scan your finger, and sign in locally via TPM 2.0.
+Test it at **[https://webauthn.io](https://webauthn.io)** (click **Register**, then **Authenticate**):
+- When Chrome shows **"Use your security key — Insert and touch your security key"**, place your enrolled finger directly on the laptop's fingerprint sensor *(Chrome does not show a separate fingerprint popup; that dialog is the prompt)*.
 
 ---
 
 ### Step 7: Optional — Enable True S4 Hibernate (Keep All Apps Open at 0% Power)
 If you want **Hibernate** (saves your entire 8 GB RAM state to your SSD and powers completely off with 0% battery drain, restoring every open window on next boot—requires >= 13 GB free disk space):
 ```bash
-cd ~/FTE3600_Windows_Driver_Backup/Linux_Driver_Files
+cd ~/zebronics-fingerprint-laptop-kernel/Linux_Driver_Files
 ./enable_hibernate.sh
 sudo reboot
-```
-
----
-
-### Step 8: Dual-Boot Clock Fix *(Only if Dual-Booting with Windows)*
-If you keep Windows alongside Linux Mint, run this once in Linux Mint so switching OSes doesn't shift the Windows clock by 5h 30m:
-```bash
-timedatectl set-local-rtc 1 --adjust-system-clock
 ```
 
 ---
@@ -120,7 +111,7 @@ timedatectl set-local-rtc 1 --adjust-system-clock
   ```
 - **If `fprintd-enroll` ever gives `init sensor error!`:**
   ```bash
-  cd ~/FTE3600_Windows_Driver_Backup/Linux_Driver_Files
+  cd ~/zebronics-fingerprint-laptop-kernel/Linux_Driver_Files
   cp ./alt/focal_spi.c ./focal_spi.c
   sudo ./installspi.sh
   ```

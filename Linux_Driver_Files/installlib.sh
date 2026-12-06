@@ -38,5 +38,9 @@ sudo dpkg -i --force-overwrite libfprint-2-2+custom1.deb
 # Prevent libfprint from being overwritten by official upstream
 sudo apt-mark hold libfprint-2-2
 
+# Reload systemd so fprintd picks up /dev/focal_moh_spi override immediately
+sudo systemctl daemon-reload
+sudo systemctl restart fprintd
+
 # Prompt PAM configuration
 sudo pam-auth-update
